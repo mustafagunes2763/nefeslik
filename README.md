@@ -4,6 +4,14 @@ Tarayıcıda çalışan, Türkçe, birinci şahıs bir korku oyunu. Three.js ile
 
 14 Ocak 1994, tipi var. Otuz üç yıldır kapalı Karaçam Sanatoryumu'na annenin dosyasını bulmaya giriyorsun. İçeride biri var. Yalnızca nefes alıyor, hiç vermiyor.
 
+Oyna: https://mustafagunes2763.github.io/nefeslik/
+
+## Yükleme ve internetsiz oynama
+
+Oyunu yukarıdaki adresten bir kez aç ve menüde "İnternetsiz oynamaya hazır." yazısını bekle (yaklaşık 12 MB iner). Sonra menüdeki **Uygulama olarak yükle** düğmesine ya da tarayıcının **Yükle** seçeneğine bas. Simgeden açılan oyun tam ekran başlar ve internet istemez.
+
+iPhone ve iPad'de Safari'nin **Paylaş > Ana Ekrana Ekle** seçeneği kullanılır.
+
 ## Çalıştırma
 
 Derleme adımı yok. Dosyalar bir web sunucusundan açılmalı, `index.html`'e çift tıklamak yetmez:
@@ -40,7 +48,16 @@ Telefonda dokunmatik kontroller kendiliğinden çıkar.
 | `js/creature.js`, `js/world.js` | Leyla'nın davranışı, çarpışma, yol bulma |
 | `js/audio.js` | Anlık üretilen sesler |
 | `data/` | Önceden hesaplanmış ışık ve yontulmuş modeller |
-| `araclar/` | `data/` klasörünü üreten araçlar |
+| `js/app.js`, `manifest.json`, `sw.js` | Yükleme, tam ekran, internetsiz çalışma |
+| `araclar/` | `data/` klasörünü ve `sw.js` dosyasını üreten araçlar |
+
+## Değişiklik yayımlama
+
+Herhangi bir oyun dosyası değişince `sw.js` yeniden üretilmelidir. Yoksa oyunu yüklemiş olanlar eski sürümde kalır:
+
+```
+node araclar/surum.mjs
+```
 
 ## Işığı yeniden hesaplama
 
@@ -60,3 +77,5 @@ Leyla'nın modeli `node sculpt.mjs` ile üretilir.
 ## Üçüncü taraf
 
 [Three.js](https://threejs.org) r170, MIT lisansı (`js/three.LICENSE.txt`).
+
+Yazı tipleri: Oswald, Caveat, Courier Prime, SIL Open Font License 1.1 (`fonts/*-OFL.txt`).
