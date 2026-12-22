@@ -1,5 +1,5 @@
 // Kendiliğinden üretilir (araclar/surum.mjs). Elle değiştirme.
-const SURUM = 'nefeslik-390531fada1d';
+const SURUM = 'nefeslik-f8c729569f52';
 const DOSYALAR = [
   "index.html",
   "manifest.json",
