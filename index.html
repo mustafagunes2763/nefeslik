@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Nefeslik</title>
+<meta name="claude:search" content="Türkçe, birinci şahıs, hikâyeli bir 3B korku oyunu. Karlı bir gecede terk edilmiş bir verem sanatoryumunda annenin dosyasını ararsın: fenerle gezer, kuvars lambasıyla duvarların eski halini açığa çıkarır, varlık yaklaşınca nefesini tutarsın. Beş bölüm, üç son, bulmacalar, kayıt noktaları; klavye, fare ve dokunmatik ile oynanır. Horror game, survival horror, walking simulator, three.js.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bone:#e9e2d2;--dim:#a39d90;--ink:#06080b;--kuvars:#b7a2ff;--pas:#c8553a;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--bone);font:400 17px/1.5 Oswald,"Arial Narrow",sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
+button:focus-visible,input:focus-visible{outline:2px solid var(--kuvars);outline-offset:4px}
+.scr{position:fixed;inset:0;display:none;padding:max(28px,var(--st)) max(6vw,var(--sr),20px) max(28px,var(--sb)) max(6vw,var(--sl),20px)}
+.scr.on{display:flex}
+/* açılış */
+#menu{flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,6,9,.82),rgba(4,6,9,.25) 55%,transparent),linear-gradient(0deg,rgba(4,6,9,.7),transparent 45%)}
+#menu h1{margin:0;font-weight:300;font-size:clamp(46px,10.5vw,132px);line-height:1;letter-spacing:.02em;animation:nefes 7s ease-in-out infinite;white-space:nowrap}
+@keyframes nefes{0%,100%{letter-spacing:.02em;opacity:.82}42%{letter-spacing:.085em;opacity:1}58%{letter-spacing:.085em;opacity:1}}
+#menu p{margin:10px 0 26px;max-width:32em;color:#cfc8b8;font-weight:300}
+.opts{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.opts button{font-size:clamp(21px,3vw,28px);font-weight:400;min-height:44px;padding:4px 18px 4px 0;color:#d6cfbf;transition:color .2s,padding .3s}
+.opts button:hover,.opts button:focus-visible{color:#fff;padding-left:12px}
+.opts button[hidden]{display:none}
+.note{font-size:14px;color:var(--dim);font-weight:300;margin-top:18px}
+/* yükleme */
+#load{flex-direction:column;justify-content:flex-end;background:var(--ink);z-index:9;transition:opacity 1.6s}
+#load b{font-weight:300;font-size:clamp(40px,8vw,84px);line-height:1}
+#load span{color:var(--dim);margin:10px 0 14px;font-weight:300}
+#load i{display:block;height:2px;background:#22262c;width:min(520px,100%)}#load i u{display:block;height:100%;width:0;background:var(--bone);transition:width .3s}
+#load.bye>*{opacity:0}body.over #hud,body.over #touch{visibility:hidden}
+/* oyun içi */
+#hud{position:fixed;inset:0;pointer-events:none;display:none}#hud.on{display:block}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(233,226,210,.55);transition:transform .2s,background .2s}
+#dot.hot{transform:scale(2.4);background:transparent;box-shadow:0 0 0 1px rgba(233,226,210,.9)}
+#ring{position:absolute;left:50%;top:50%;width:74px;height:74px;margin:-37px;transform:rotate(-90deg);opacity:0;transition:opacity .35s}#ring.on{opacity:1}
+#ring circle{fill:none;stroke-width:2.4}#ring .a{stroke:rgba(233,226,210,.14)}#ring .b{stroke:var(--bone);stroke-dasharray:201;stroke-linecap:round}
+#act{position:absolute;left:50%;top:calc(50% + 48px);transform:translateX(-50%);text-align:center;font-size:19px;text-shadow:0 1px 8px #000;opacity:0;transition:opacity .15s;white-space:nowrap;max-width:92vw}#act.on{opacity:1}
+#act kbd{font:500 14px/1 Oswald;border:1px solid rgba(233,226,210,.6);border-radius:3px;padding:3px 7px;margin-right:9px;vertical-align:2px}
+#act u{display:block;height:2px;background:var(--bone);width:0;margin:7px auto 0;text-decoration:none}
+#goal{position:absolute;left:max(22px,var(--sl));top:max(20px,var(--st));max-width:min(420px,calc(100vw - 168px));font-weight:300;font-size:17px;line-height:1.35;text-shadow:0 1px 6px #000,0 0 18px #000;opacity:0;transition:opacity .8s}#goal.on{opacity:1}
+#sub{position:absolute;left:50%;bottom:calc(9% + var(--sb));transform:translateX(-50%);width:min(760px,88vw);text-align:center;font-size:clamp(18px,2.3vw,23px);line-height:1.4;font-weight:300;text-shadow:0 1px 3px #000,0 0 14px #000,0 0 26px #000;opacity:0;transition:opacity .4s}#sub.on{opacity:1}
+#hint{position:absolute;left:50%;top:16%;transform:translateX(-50%);font-size:20px;text-shadow:0 1px 6px #000,0 0 16px #000;opacity:0;transition:opacity .5s;text-align:center;width:min(640px,86vw)}#hint.on{opacity:1}#hint b{font-weight:500;color:#fff}
+#qz{position:absolute;left:50%;bottom:calc(4.5% + var(--sb));width:150px;height:3px;margin-left:-75px;background:rgba(183,162,255,.18);opacity:0;transition:opacity .4s}#qz.on{opacity:1}#qz u{display:block;height:100%;background:var(--kuvars);width:100%}
+#chap{position:absolute;left:0;right:0;top:36%;text-align:center;opacity:0;transition:opacity 1.6s;text-shadow:0 0 30px #000}#chap.on{opacity:1}#chap small{display:block;font-size:18px;color:#cfc8b8;font-weight:300}#chap b{font-weight:300;font-size:clamp(38px,6.4vw,76px);line-height:1.1}
+#clock{position:absolute;right:max(24px,var(--sr));top:max(20px,var(--st));font-size:34px;font-weight:300;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .8s;text-shadow:0 0 14px #000}#clock.on{opacity:1}
+#frost{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(190,205,225,.20) 78%,rgba(214,226,240,.5) 100%)}
+body.t #qz{bottom:auto;top:calc(76px + var(--st))}
+/* dokunmatik */
+#touch{position:fixed;inset:0;display:none;z-index:2}#touch.on{display:block}
+#joy{position:absolute;width:124px;height:124px;border-radius:50%;border:1px solid rgba(233,226,210,.22);margin:-62px;left:calc(104px + var(--sl));bottom:calc(-10px + var(--sb));top:auto;opacity:.75;pointer-events:none}#joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(233,226,210,.24)}
+.tb{position:absolute;border-radius:50%;border:1px solid rgba(233,226,210,.42);background:rgba(8,10,13,.34);display:grid;place-items:center;font-size:15px;line-height:1.1;text-align:center;color:var(--bone)}.tb.dn{background:rgba(233,226,210,.28)}.tb[hidden]{display:none}
+#bN{width:88px;height:88px;right:calc(22px + var(--sr));bottom:calc(22px + var(--sb))}#bF{width:62px;height:62px;right:calc(124px + var(--sr));bottom:calc(20px + var(--sb))}#bQ{width:66px;height:66px;right:calc(108px + var(--sr));bottom:calc(94px + var(--sb));border-color:rgba(183,162,255,.7);color:#d9ceff}#bE{width:78px;height:78px;right:calc(20px + var(--sr));bottom:calc(126px + var(--sb));background:rgba(233,226,210,.2);border-color:#e9e2d2}#bC{width:52px;height:52px;right:calc(198px + var(--sr));bottom:calc(20px + var(--sb));font-size:13px}#bM{width:46px;height:46px;right:calc(16px + var(--sr));top:calc(14px + var(--st))}#bJ{width:46px;height:46px;right:calc(72px + var(--sr));top:calc(14px + var(--st));font-size:13px}
+/* evrak */
+#doc{align-items:center;justify-content:center;background:rgba(3,4,6,.72);z-index:4}
+#paper{width:min(640px,100%);max-height:min(82vh,82dvh);overflow:auto;padding:clamp(22px,5vw,46px) clamp(20px,5vw,50px);background:#ddd2b6;color:#231d16;box-shadow:0 24px 80px #000;touch-action:pan-y;overscroll-behavior:contain;transform:rotate(-.5deg);background-image:radial-gradient(circle at 82% 12%,rgba(96,60,24,.22),transparent 26%),radial-gradient(circle at 8% 88%,rgba(80,50,20,.30),transparent 34%),linear-gradient(180deg,rgba(60,36,14,.16),transparent 12%,transparent 88%,rgba(60,36,14,.22))}
+#paper h2{margin:0 0 16px;font:600 19px/1.2 Oswald;color:#4a3c2c}#paper div{white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+#paper.daktilo div{font:400 clamp(14px,2.1vw,17px)/1.62 "Courier Prime",monospace}#paper.el div{font:500 clamp(21px,2.9vw,26px)/1.34 Caveat,cursive;color:#1e2a52}#paper.cocuk div{font:700 clamp(22px,3vw,28px)/1.35 Caveat,cursive;color:#5a2036}
+#doc .x{position:absolute;right:max(20px,var(--sr));top:max(16px,var(--st));min-height:44px;font-size:19px;color:var(--bone)}
+/* kasa */
+#pad{align-items:center;justify-content:center;flex-direction:column;gap:26px;background:rgba(3,4,6,.7);z-index:4}
+#dials{display:flex;gap:18px}#dials div{display:grid;justify-items:center;gap:6px}#dials button{width:74px;height:46px;display:grid;place-items:center;font-size:26px;border:1px solid rgba(233,226,210,.25)}#dials b{font-size:62px;font-weight:300;line-height:1.15;width:74px;text-align:center;background:#0d1013}
+#pad>p{margin:0;font-weight:300}#pad .row,.row{display:flex;gap:26px}.row button{min-height:44px;font-size:21px}
+/* seçim */
+#pick{align-items:center;justify-content:flex-end;flex-direction:column;gap:8px;padding-bottom:max(12vh,var(--sb));z-index:4;background:linear-gradient(0deg,rgba(3,4,6,.72),transparent 60%)}#pick button{font-size:clamp(21px,3.2vw,29px);font-weight:300;min-height:52px;text-align:center;text-shadow:0 0 16px #000;max-width:90vw}#pick button:hover{color:#fff}#pick small{display:block;font-size:15px;color:#cfc8b8}
+/* defter, ayarlar */
+#jour,#set,#how{background:rgba(4,6,9,.9);flex-direction:column;overflow:auto;touch-action:pan-y;z-index:5}
+.pane{width:min(860px,100%);margin:auto 0}.pane h2{font-weight:300;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 18px}.pane h3{font-weight:500;font-size:18px;margin:22px 0 6px;color:#cfc8b8}.pane p{margin:4px 0;font-weight:300;max-width:44em}
+.pane .list button{display:block;min-height:42px;font-size:19px;font-weight:300;border-bottom:1px solid rgba(233,226,210,.14);width:min(480px,100%)}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px 26px;align-items:center;max-width:620px}.set label{font-weight:300}.set input[type=range]{width:100%;height:44px;accent-color:var(--bone);touch-action:pan-x}.seg{display:flex;flex-wrap:wrap;gap:6px 18px}.seg button{min-height:44px;color:var(--dim)}.seg button.on{color:#fff;text-decoration:underline;text-underline-offset:7px}
+#how dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;margin:0;max-width:620px}#how dt{font-weight:500}#how dd{margin:0;font-weight:300}
+/* bitiş */
+#end{flex-direction:column;justify-content:center;align-items:center;text-align:center;z-index:6}#end p{font-size:clamp(20px,2.9vw,28px);font-weight:300;max-width:26em;opacity:0;transition:opacity 1.6s;margin:0;text-shadow:0 0 18px rgba(0,0,0,.9),0 0 4px rgba(0,0,0,.8)}#end p.on{opacity:1}#end h2{font-weight:300;font-size:clamp(44px,8vw,96px);margin:0 0 8px;line-height:1}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3;transition:opacity .8s}
+#err{position:fixed;inset:auto 0 0 0;padding:16px 20px;background:#3a120c;z-index:20;display:none}
+@media (max-width:720px) and (orientation:portrait){#menu{justify-content:flex-end;background:linear-gradient(0deg,rgba(4,6,9,.88),rgba(4,6,9,.2) 70%)}#act{top:calc(50% + 44px)}#sub{bottom:calc(252px + var(--sb))}}
+@media (max-height:460px){#menu p{margin:4px 0 8px;font-size:15px}.opts{flex-flow:row wrap;gap:0 18px}#sub{bottom:calc(5% + var(--sb));width:min(46vw,560px)}#menu h1{font-size:13vw}.note{margin-top:6px}}
+@media (prefers-reduced-motion:reduce){#menu h1{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Oyun ekranı"></canvas>
+<div id="hud">
+  <div id="frost"></div><div id="dot"></div>
+  <svg id="ring" viewBox="0 0 74 74"><circle class="a" cx="37" cy="37" r="32"/><circle class="b" cx="37" cy="37" r="32"/></svg>
+  <div id="act"></div><div id="goal"></div><div id="hint"></div><div id="sub" aria-live="polite"></div><div id="qz"><u></u></div><div id="chap"></div><div id="clock"></div>
+</div>
+<div id="touch"><div id="joy"><i></i></div><button class="tb" id="bN">Nefes<br>tut</button><button class="tb" id="bF">Fener</button><button class="tb" id="bQ" hidden>Kuvars</button><button class="tb" id="bE" hidden>Kullan</button><button class="tb" id="bC">Eğil</button><button class="tb" id="bM" aria-label="Duraklat">II</button><button class="tb" id="bJ">Defter</button></div>
+<div id="fade"></div>
+<div class="scr" id="menu">
+  <h1>Nefeslik</h1>
+  <p>14 Ocak 1994. Karaçam Sanatoryumu, otuz üç yıldır kapalı. Annenin dosyası hâlâ içeride. Kar gürlerse dur.</p>
+  <div class="opts"><button id="mCont" hidden>Devam et</button><button id="mNew">Yeni oyun</button><button id="mHow">Nasıl oynanır</button><button id="mSet">Ayarlar</button></div>
+  <div class="note" id="mNote">Kulaklık tak, ışığı kapat. Oyun kendini kaydeder.</div>
+  <claude-share style="position:absolute;right:max(18px,var(--sr));top:max(16px,var(--st));--claude-color:#cfc8b8;--claude-background:rgba(8,10,13,.4)"></claude-share>
+</div>
+<div class="scr" id="doc"><article id="paper"><h2></h2><div></div></article><button class="x">Kapat</button></div>
+<div class="scr" id="pad"><p>Kasanın üç haneli şifresi</p><div id="dials"></div><div class="row"><button id="padOk">Kolu çevir</button><button id="padX">Vazgeç</button></div></div>
+<div class="scr" id="pick"></div>
+<div class="scr" id="jour"><div class="pane"></div></div>
+<div class="scr" id="how"><div class="pane"><h2>Nasıl oynanır</h2><dl id="keys"></dl><p style="margin-top:18px">Leyla seni görmez, nefesini duyar. Yakındaysa dur ve nefesini tut. Fener ışığındaki tozlar onun olduğu yöne doğru akar.</p><p>Kuvars lambası duvarların eski halini açar. Ona tutarsan bir süre kim olduğunu hatırlar. Lamba ısınır, dinlendir.</p><div class="row" style="margin-top:22px"><button class="back">Geri</button></div></div></div>
+<div class="scr" id="set"><div class="pane"><h2>Ayarlar</h2><div class="set">
+  <label for="sBri">Parlaklık</label><input id="sBri" type="range" min="0.6" max="1.9" step="0.05"><label for="sVol">Ses</label><input id="sVol" type="range" min="0" max="1" step="0.05"><label for="sSen">Bakış hızı</label><input id="sSen" type="range" min="0.3" max="2.5" step="0.05">
+  <span>Zorluk</span><div class="seg" id="sDif"><button data-v="hikaye">Hikâye</button><button data-v="kabus">Kâbus</button></div><span>Görüntü</span><div class="seg" id="sQ"><button data-v="low">Hafif</button><button data-v="mid">Dengeli</button><button data-v="high">En iyi</button></div><span>Kamera sallantısı</span><div class="seg" id="sBob"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+  <p class="note" id="sNote">Görüntü ayarı değişince oyun yeniden yüklenir.</p><div class="row" style="margin-top:20px"><button class="back">Geri</button></div></div></div>
+<div class="scr" id="end"></div>
+<div class="scr on" id="load"><b>Nefeslik</b><span>Kapı açılıyor</span><i><u></u></i></div>
+<div id="err" role="alert"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
